@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en"> 
+ <head> 
+  <meta charset="UTF-8"> 
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"> 
+  <title>Digify</title> <!-- 🔥 Firebase v12 – CALLED FIRST --> 
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-app.js";
+    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore.js";
+    import { getStorage } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-storage.js";
+    import { getMessaging } from "https://www.gstatic.com/firebasejs/12.7.0/firebase-messaging.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCWK_LC-2leQsuytqvip3WlnqwM2wWvPUM",
+      authDomain: "digify-e3066.firebasestorage.app",
+      projectId: "digify-e3066",
+      storageBucket: "digify-e3066.firebasestorage.app",
+      messagingSenderId: "114814654456",
+      appId: "1:114814654456:web:93017bd5d4a39c770a280d"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    getStorage(app);
+    getMessaging(app);
+
+    window.show = (id) => {
+      document.querySelectorAll('.screen').forEach(s => s.style.display = 'none');
+      document.getElementById(id).style.display = 'flex';
+    };
+
+    window.signup = async () => {
+      const name = suName.value;
+      const phone = suPhone.value;
+      const email = suEmail.value;
+      const password = suPassword.value;
+      const role = suRole.value;
+
+      try {
+        const cred = await createUserWithEmailAndPassword(auth, email, password);
+        await setDoc(doc(db, 'users', cred.user.uid), {
+          name, phone, email, role,
+          createdAt: Date.now()
+        });
+      } catch (e) {
+        suError.textContent = 'Unable to create account';
+      }
+    };
+
+    window.login = async () => {
+      try {
+        await signInWithEmailAndPassword(auth, liEmail.value, liPassword.value);
+      } catch {
+        liError.textContent = 'Invalid email or password';
+      }
+    };
+
+    onAuthStateChanged(auth, async user => {
+      if (user) show('dashboard');
+      else show('home');
+
+      const textRef = doc(db, 'site', 'homepage');
+      const snap = await getDoc(textRef);
+      if (snap.exists()) homepageText.textContent = snap.data().about;
+    });
+  </script> 
+  <style>
+    *{box-sizing:border-box;font-family:Inter,system-ui}
+    body{margin:0;background:radial-gradient(circle at top,#1b0f3b,#090312);color:#fff}
+
+    header{display:flex;justify-content:space-between;padding:24px 40px}
+    header b{color:#8b5cf6;font-size:20px}
+    header button{margin-left:14px}
+
+    button{background:linear-gradient(135deg,#8b5cf6,#6366f1);border:none;padding:12px 24px;border-radius:26px;color:white;cursor:pointer}
+
+    .screen{min-height:100vh;display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:40px}
+
+    .hero h1{font-size:48px}
+    .hero p{opacity:.85;max-width:600px;margin:20px auto}
+
+    .card{background:rgba(255,255,255,.08);padding:36px;border-radius:26px;width:100%;max-width:420px}
+    input,select{width:100%;padding:14px;border-radius:14px;border:none;margin-bottom:14px;background:rgba(255,255,255,.15);color:white}
+
+    .error{color:#ff7a7a;margin-top:10px}
+    footer{opacity:.6;margin-top:60px}
+  </style> 
+ </head> 
+ <body> 
+  <header> <b>Digify</b> 
+   <div> <button onclick="show('login')">Login</button> <button onclick="show('signup')">Sign Up</button> 
+   </div> 
+  </header><!-- HOME --> 
+  <section id="home" class="screen"> 
+   <div class="hero"> 
+    <h1>Trade Digital Assets Securely</h1> 
+    <p id="homepageText">Digify is a trusted marketplace for digital assets.</p> <button onclick="show('signup')">Get Started</button> 
+   </div> 
+   <footer>
+     Over <b>5,000+</b> successful transactions 
+   </footer> 
+  </section><!-- SIGN UP --> 
+  <section id="signup" class="screen"> 
+   <div class="card"> 
+    <h2>Create Account</h2> 
+    <input id="suName" placeholder="Full name"> 
+    <input id="suPhone" placeholder="Phone number"> 
+    <input id="suEmail" placeholder="Email"> 
+    <input id="suPassword" type="password" placeholder="Password"> <select id="suRole"> <option value="buyer">Buyer</option> <option value="seller">Seller</option> </select> <button onclick="signup()">Sign Up</button> 
+    <div id="suError" class="error"></div> 
+   </div> 
+  </section><!-- LOGIN --> 
+  <section id="login" class="screen"> 
+   <div class="card"> 
+    <h2>Login</h2> 
+    <input id="liEmail" placeholder="Email"> 
+    <input id="liPassword" type="password" placeholder="Password"> <button onclick="login()">Login</button> 
+    <div id="liError" class="error"></div> 
+   </div> 
+  </section><!-- DASHBOARD (PLACEHOLDER) --> 
+  <section id="dashboard" class="screen"> 
+   <h1>Welcome to Digify</h1> 
+   <p>Dashboard coming next</p> 
+  </section> 
+ </body>
+</html>
